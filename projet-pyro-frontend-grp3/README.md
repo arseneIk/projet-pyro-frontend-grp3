@@ -1,59 +1,30 @@
-# ProjetPyroFrontendGrp3
+# Pyrogest — frontend Pyro-Fêtes
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Interface Angular pour piloter les spectacles pyrotechniques : tableau de bord, spectacles, catalogue de produits, bibliothèque sonore, flotte logistique et connexion sécurisée.
 
-## Development server
+## Démarrer
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+L’API Pyro-Fêtes doit être lancée et accessible sur `http://localhost:5131`. Depuis ce dossier, démarrez le frontend :
 
 ```bash
-ng generate component component-name
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Ouvrez `http://localhost:4200`. L’URL de base de l’API est configurée dans `src/app/app.config.ts` (`API_BASE_URL`). Si l’API utilise un autre port, modifiez cette valeur. L’API doit autoriser l’origine Angular (`http://localhost:4200`) avec CORS.
+
+## Fonctionnalités
+
+- Tableau de bord alimenté par les routes des spectacles, sons, produits et camions.
+- Listes recherchables pour `/api/shows/table`, `/api/sounds`, `/api/products` et `/api/trucks`.
+- Création de spectacles, de sons et de camions depuis les formulaires intégrés.
+- Connexion et création du premier compte via `/api/auth/login` et `/api/auth/register`, avec saisie du code TOTP facultatif.
+- Jeton d’accès transmis automatiquement en `Authorization: Bearer …` et conservé dans la session du navigateur.
+
+Les réponses de l’API sont consommées directement avec `HttpClient` dans `src/app/api/pyro-api.ts`. Cette version n’embarque pas de client OpenAPI généré ; les routes et noms de champs des DTO doivent rester alignés avec le Swagger de l’API.
+
+## Vérification
 
 ```bash
-ng generate --help
+npm run build
+npm test
 ```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

@@ -1,0 +1,38 @@
+@if (isLoginPage()) {
+  <router-outlet />
+} @else {
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" routerLink="/" aria-label="Pyrogest, accueil">
+        <span class="brand-name">Pyrogest</span>
+      </a>
+
+      <p class="nav-caption">MENU</p>
+      <nav class="primary-nav" aria-label="Navigation principale">
+        @for (item of navigation; track item.path) {
+          <a class="nav-link" [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.exact }">
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="profile-row">
+          <span class="profile-copy"><strong>{{ userLabel() }}</strong><small>{{ auth.accessToken() ? 'Session connectée' : 'Session non connectée' }}</small></span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="page-shell">
+      <header class="topbar">
+        <div class="breadcrumb"><strong>Pyro-Fêtes</strong></div>
+        <div class="topbar-actions">
+          @if (auth.accessToken()) {
+            <button class="topbar-session" type="button" (click)="logout()">Se déconnecter</button>
+          } @else { <a class="topbar-session" routerLink="/login">Se connecter</a> }
+        </div>
+      </header>
+      <router-outlet />
+    </div>
+  </div>
+}

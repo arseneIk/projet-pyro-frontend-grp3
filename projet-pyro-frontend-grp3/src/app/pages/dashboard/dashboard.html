@@ -1,0 +1,86 @@
+<main class="content-wrap">
+  <section class="welcome-row">
+    <div>
+      <p class="eyebrow">TABLEAU DE BORD</p>
+      <h1>Vue d’ensemble</h1>
+      <p class="page-description">Spectacles et ressources.</p>
+    </div>
+    <div class="api-status" [class.api-online]="connectionState() === 'connected'" [class.api-offline]="connectionState() === 'offline'">
+      <span class="status-pulse"></span>
+      @switch (connectionState()) {
+        @case ('loading') { Connexion à l’API… }
+        @case ('connected') { API connectée }
+        @default { API indisponible }
+      }
+    </div>
+  </section>
+
+  @if (connectionState() === 'offline') {
+    <div class="notice notice-warning" role="status">
+      <div><strong>Impossible de charger les données.</strong><span>Vérifiez que l’API est lancée et connectez-vous si nécessaire.</span></div>
+      <a routerLink="/login">Se connecter</a>
+    </div>
+  } @else if (failures() > 0 && connectionState() === 'connected') {
+    <div class="notice notice-info" role="status">
+      <div><strong>Certaines données sont indisponibles.</strong><span>{{ failures() }} ressource(s) n’ont pas pu être chargées.</span></div>
+    </div>
+  }
+
+  <section class="metric-grid" aria-label="Ressources de l’application">
+    <a class="metric-card metric-card-featured" routerLink="/shows">
+      <span class="metric-label">Spectacles programmés</span>
+      <strong class="metric-value">{{ count('shows') }}</strong>
+    </a>
+    <a class="metric-card" routerLink="/products">
+      <span class="metric-label">Produits</span>
+      <strong class="metric-value">{{ count('products') }}</strong>
+    </a>
+    <a class="metric-card" routerLink="/sounds">
+      <span class="metric-label">Sons</span>
+      <strong class="metric-value">{{ count('sounds') }}</strong>
+    </a>
+    <a class="metric-card" routerLink="/trucks">
+      <span class="metric-label">Camions</span>
+      <strong class="metric-value">{{ count('trucks') }}</strong>
+    </a>
+  </section>
+
+  <section class="dashboard-grid">
+    <article class="surface upcoming-panel">
+      <div class="section-heading">
+        <div><h2>Prochains spectacles</h2></div>
+        <a class="quiet-link" routerLink="/shows">Voir la liste</a>
+      </div>
+
+      @if (pending() > 0 && shows().length === 0) {
+        <div class="loading-placeholder"><span class="spinner"></span> Chargement des spectacles…</div>
+      } @else if (upcomingShows().length === 0) {
+        <div class="empty-state compact-empty"><strong>Aucun spectacle à venir</strong><a routerLink="/shows">Voir les spectacles</a></div>
+      } @else {
+        <div class="show-list">
+          @for (show of upcomingShows(); track recordId(show, $index)) {
+            <article class="show-row">
+              <div class="show-date-block">
+                @if (showDate(show)) {
+                  <strong>{{ showDate(show) | date: 'dd' }}</strong><span>{{ showDate(show) | date: 'MMM' }}</span>
+                } @else { <strong>—</strong><span>date</span> }
+              </div>
+              <div class="show-row-main"><strong>{{ showName(show) }}</strong><span>{{ showLocation(show) }}</span></div>
+              <span class="status-chip">{{ showStatus(show) }}</span>
+            </article>
+          }
+        </div>
+      }
+    </article>
+
+    <aside class="surface quick-panel">
+      <div class="section-heading"><div><h2>Raccourcis</h2></div></div>
+      <nav class="shortcut-list" aria-label="Accès rapide aux modules">
+        <a routerLink="/shows">Créer un spectacle</a>
+        <a routerLink="/sounds">Gérer les sons</a>
+        <a routerLink="/trucks">Voir les camions</a>
+      </nav>
+    </aside>
+  </section>
+
+</main>

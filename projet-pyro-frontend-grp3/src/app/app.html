@@ -1,3 +1,191 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Pyrogest, accueil" (click)="$event.preventDefault(); selectSection('overview')">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 19 12l8-5-5 8 8 3-9 2 5 8-8-5-3 9-2-9-8 5 5-8-9-2 9-3-5-8 8 5 3-9Z"/><circle cx="16" cy="16" r="3"/></svg></span>
+      <span class="brand-name">pyro<span>gest</span><small>GESTION PYROTECHNIQUE</small></span>
+    </a>
+
+    <div class="workspace-switcher">
+      <span class="workspace-icon">P</span>
+      <span><strong>PyroVision</strong><small>Mon espace</small></span>
+      <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg>
+    </div>
+
+    <p class="nav-caption">ESPACE DE TRAVAIL</p>
+    <nav class="primary-nav" aria-label="Navigation principale">
+      @for (item of navigation; track item.key) {
+        <button class="nav-link" [class.active]="selectedSection() === item.key" (click)="selectSection(item.key)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon"/></svg>
+          <span>{{ item.label }}</span>
+          @if (item.key === 'inventory') { <span class="nav-count">2</span> }
+        </button>
+      }
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="help-card">
+        <span class="help-icon">?</span>
+        <strong>Besoin d’aide ?</strong>
+        <p>Notre équipe est là pour vous accompagner.</p>
+        <button (click)="toast.set('Contactez votre administrateur pour obtenir de l’aide')">Contacter le support <span>↗</span></button>
+      </div>
+      <button class="profile-button" aria-label="Profil de Camille Martin">
+        <span class="avatar avatar-sidebar">CM</span>
+        <span class="profile-copy"><strong>Camille Martin</strong><small>Administratrice</small></span>
+        <span class="profile-dots">···</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="breadcrumb"><span>PyroVision</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg><strong>{{ activeMeta().title }}</strong></div>
+      <div class="topbar-actions">
+        <span class="date-label">{{ pageDate }}</span>
+        <button class="icon-button notification-button" aria-label="Afficher les alertes de stock" (click)="showLowStock()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+          <span class="notification-dot"></span>
+        </button>
+        <span class="avatar avatar-top">CM</span>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">{{ pageDate }} <span class="eyebrow-dot"></span> SAISON ESTIVALE</p>
+          <h1>{{ activeMeta().title }}<span class="heading-period">.</span></h1>
+          <p class="page-subtitle">{{ activeMeta().subtitle }}</p>
+        </div>
+        <button class="button button-primary" (click)="operationDialogOpen.set(true)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
+          {{ activeMeta().action }}
+        </button>
+      </div>
+
+      @if (selectedSection() === 'overview') {
+        <section class="stats-grid" aria-label="Indicateurs clés">
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon indigo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5ZM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5"/></svg></span><span class="trend positive">↗ 12,8%</span></div>
+            <p class="stat-label">Valeur du stock</p><div class="stat-value">48 290 <span>€</span></div><p class="stat-foot">vs. mois précédent</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5v-12ZM4 16.5A2.5 2.5 0 0 1 6.5 14H20M8 7h8"/></svg></span><span class="trend neutral">sur 248 références</span></div>
+            <p class="stat-label">Articles en stock</p><div class="stat-value">1 284</div><p class="stat-foot">dans 2 entrepôts</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon red"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 17H3l9-17ZM12 9v5M12 17h.01"/></svg></span><button class="text-action" (click)="showLowStock()">Voir les articles <span>→</span></button></div>
+            <p class="stat-label">Alertes de stock</p><div class="stat-value">02 <span class="value-note">à réapprovisionner</span></div><p class="stat-foot">Sous le seuil minimum</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2ZM8 13h3v3H8z"/></svg></span><span class="trend positive">+3 ce mois</span></div>
+            <p class="stat-label">Spectacles à venir</p><div class="stat-value">08</div><p class="stat-foot">Prochain : 18 juin</p>
+          </article>
+        </section>
+
+        <section class="overview-grid">
+          <article class="panel stock-panel">
+            <div class="panel-heading"><div><h2>Stock par catégorie</h2><p>Répartition de votre inventaire</p></div><button class="select-like" (click)="selectSection('inventory')">Cette semaine <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg></button></div>
+            <div class="chart-summary"><strong>1 284 <span>unités</span></strong><span class="chart-legend"><i></i> Quantité en stock</span></div>
+            <div class="chart-area" aria-label="Graphique du stock par catégorie">
+              <div class="chart-y-labels"><span>1 500</span><span>1 000</span><span>500</span><span>0</span></div>
+              <div class="chart-plot"><div class="chart-gridlines"><i></i><i></i><i></i><i></i></div><div class="chart-bars">
+                <div class="bar-group"><span class="bar-value">420</span><div class="bar" style="--bar-height:78%"></div><span class="bar-label">Batteries</span></div>
+                <div class="bar-group"><span class="bar-value">310</span><div class="bar" style="--bar-height:59%"></div><span class="bar-label">Effets aériens</span></div>
+                <div class="bar-group"><span class="bar-value">245</span><div class="bar" style="--bar-height:48%"></div><span class="bar-label">Matériel</span></div>
+                <div class="bar-group"><span class="bar-value">186</span><div class="bar" style="--bar-height:37%"></div><span class="bar-label">Consommables</span></div>
+                <div class="bar-group"><span class="bar-value">123</span><div class="bar" style="--bar-height:27%"></div><span class="bar-label">Autres</span></div>
+              </div></div>
+            </div>
+          </article>
+
+          <article class="panel activity-panel">
+            <div class="panel-heading"><div><h2>Activité récente</h2><p>Les dernières opérations</p></div><button class="more-button" aria-label="Plus d’options">···</button></div>
+            <div class="activity-list">
+              @for (item of activities(); track $index) {
+                <div class="activity-item"><span class="activity-marker" [class]="'activity-marker ' + item.tone">{{ item.marker }}</span><div class="activity-copy"><strong>{{ item.title }}</strong><p>{{ item.detail }}</p><small>{{ item.time }}</small></div></div>
+              }
+            </div>
+            <button class="panel-link" (click)="selectSection('inventory')">Voir toutes les opérations <span>→</span></button>
+          </article>
+        </section>
+
+        <section class="overview-grid lower-grid">
+          <article class="panel table-panel">
+            <div class="panel-heading"><div><h2>Articles à réapprovisionner <span class="heading-count">02</span></h2><p>Ces références sont sous leur seuil minimum</p></div><button class="panel-link-heading" (click)="showLowStock()">Tout voir <span>→</span></button></div>
+            <div class="compact-list">
+              @for (item of lowStockItems(); track item.id) {
+                <div class="compact-row"><span class="product-thumb" [class]="'product-thumb ' + item.id">✳</span><div class="compact-copy"><strong>{{ item.primary }}</strong><small>{{ item.reference }} <span>·</span> {{ item.location }}</small></div><span class="quantity-alert">{{ item.quantityText }}</span></div>
+              }
+            </div>
+          </article>
+          <article class="panel events-panel">
+            <div class="panel-heading"><div><h2>Prochains spectacles</h2><p>Votre planning des prochains jours</p></div><button class="panel-link-heading" (click)="selectSection('shows')">Planning <span>→</span></button></div>
+            <div class="event-list">
+              <div class="event-row"><span class="event-date"><strong>18</strong><small>JUIN</small></span><span class="event-details"><strong>Fête du lac — Annecy</strong><small>Annecy · 22:30</small></span><span class="event-status">En préparation</span></div>
+              <div class="event-row"><span class="event-date"><strong>24</strong><small>JUIN</small></span><span class="event-details"><strong>Les nuits de Versailles</strong><small>Versailles · 23:00</small></span><span class="event-status confirmed">Confirmé</span></div>
+              <div class="event-row"><span class="event-date"><strong>02</strong><small>JUIL.</small></span><span class="event-details"><strong>Festival des lumières</strong><small>Lyon · 22:00</small></span><span class="event-status">En préparation</span></div>
+            </div>
+          </article>
+        </section>
+      }
+
+      @if (selectedSection() !== 'overview') {
+        <section class="panel data-panel">
+          <div class="table-toolbar">
+            <div class="toolbar-intro"><span class="result-count">{{ visibleRows().length }} résultats</span>@if (lowStockOnly()) { <span class="filter-chip">Stock bas <button aria-label="Retirer le filtre" (click)="lowStockOnly.set(false)">×</button></span> }</div>
+            <div class="table-actions">
+              @if (selectedSection() === 'inventory') { <button class="filter-button" [class.active-filter]="lowStockOnly()" (click)="lowStockOnly.set(!lowStockOnly())"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M5.5 10h9M8 15h4"/></svg>Filtres <span class="filter-count">{{ lowStockOnly() ? 1 : 0 }}</span></button> }
+              <label class="table-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input aria-label="Rechercher dans la liste" placeholder="Rechercher..." [ngModel]="search()" (ngModelChange)="search.set($event)" /><kbd>⌘ K</kbd></label>
+              <button class="icon-button export-button" aria-label="Exporter la liste" (click)="toast.set('Export prêt à être téléchargé')"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M6 9l4 4 4-4M4 14v3h12v-3"/></svg></button>
+            </div>
+          </div>
+          <div class="table-scroll"><table class="data-table"><thead><tr>@for (column of columns(); track column.key) { <th>{{ column.label }}</th> }<th aria-label="Actions"></th></tr></thead>
+            <tbody>
+              @for (row of visibleRows(); track row.id) {
+                <tr>
+                  @for (column of columns(); track column.key) {
+                    <td>
+                      @if (column.key === 'primary') { <span class="primary-cell"><span class="table-product-icon">{{ selectedSection() === 'customers' ? '⌂' : selectedSection() === 'shows' ? '✳' : '▧' }}</span><span><strong>{{ row.primary }}</strong>@if (selectedSection() === 'inventory' || selectedSection() === 'articles') { <small>{{ row.secondary }}</small> }</span></span> }
+                      @else if (column.key === 'status') { <span [class]="'status-pill ' + row.tone"><i></i>{{ row.status }}</span> }
+                      @else if (column.key === 'quantityText') { <span [class]="row.tone === 'warning' ? 'quantity-cell low' : 'quantity-cell'">{{ row.quantityText }}</span> }
+                      @else { <span class="secondary-cell">{{ row[column.key] }}</span> }
+                    </td>
+                  }
+                  <td><button class="row-more" [attr.aria-label]="'Actions pour ' + row.primary" (click)="toast.set('Options de ' + row.primary)">···</button></td>
+                </tr>
+              } @empty {
+                <tr><td class="empty-state" [attr.colspan]="columns().length + 1"><span>⌕</span><strong>Aucun résultat</strong><p>Essayez une autre recherche ou retirez les filtres.</p></td></tr>
+              }
+            </tbody>
+          </table></div>
+          <div class="table-footer"><span>Affichage de <strong>{{ visibleRows().length }}</strong> éléments</span><div class="pagination"><button disabled aria-label="Page précédente">←</button><button class="current-page">1</button><button disabled aria-label="Page suivante">→</button></div></div>
+        </section>
+        @if (selectedSection() === 'inventory') {
+          <div class="inventory-note"><span>ⓘ</span><p>Les seuils d’alerte sont définis par article. Les données de stock se synchronisent à chaque mouvement d’entrepôt.</p><button (click)="toast.set('Configuration des entrepôts')">Gérer les entrepôts <span>→</span></button></div>
+        }
+      }
+      <footer class="page-footer"><span>© 2026 Pyrogest</span><span>Une gestion claire, même quand ça s’allume. <i>✳</i></span><span>v1.4.0 <b>·</b> Centre d’aide</span></footer>
+    </main>
+  </div>
+</div>
+
+@if (operationDialogOpen()) {
+  <div class="modal-backdrop" (click)="operationDialogOpen.set(false)">
+    <section class="operation-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" (click)="$event.stopPropagation()">
+      <button class="modal-close" aria-label="Fermer" (click)="operationDialogOpen.set(false)">×</button>
+      <span class="modal-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+      <h2 id="modal-title">{{ activeMeta().action }}</h2><p>Ajoutez une note à votre journal d’activité. Vous pourrez compléter les détails depuis la fiche concernée.</p>
+      <label class="form-label">Type d’opération<select [ngModel]="operationType()" (ngModelChange)="operationType.set($event)"><option>Entrée de stock</option><option>Sortie de stock</option><option>Inventaire</option><option>Réception de commande</option></select></label>
+      <label class="form-label">Article ou référence<input autofocus placeholder="Ex. Batterie 49 coups — or" [ngModel]="operationLabel()" (ngModelChange)="operationLabel.set($event)" (keyup.enter)="createOperation()" /></label>
+      <label class="form-label">Quantité<input type="number" min="1" [ngModel]="operationQuantity()" (ngModelChange)="operationQuantity.set(+$event)" /></label>
+      <div class="modal-actions"><button class="button button-secondary" (click)="operationDialogOpen.set(false)">Annuler</button><button class="button button-primary" [disabled]="!operationLabel().trim() || operationQuantity() < 1" (click)="createOperation()">Ajouter au journal</button></div>
+    </section>
+  </div>
+}
+
+@if (toast()) { <div class="toast-message" role="status"><span>✓</span>{{ toast() }}<button aria-label="Fermer" (click)="toast.set('')">×</button></div> }
+
 <!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
 <!-- * * * * * * * * * * * The content below * * * * * * * * * * * -->
 <!-- * * * * * * * * * * is only a placeholder * * * * * * * * * * -->
@@ -119,7 +307,6 @@
     border-radius: 2.75rem;
     border: 0;
     transition: background 0.3s ease;
-    font-family: var(--inter-font);
     font-size: 0.875rem;
     font-style: normal;
     font-weight: 500;
@@ -184,7 +371,7 @@
   }
 </style>
 
-<main class="main">
+<main class="main legacy-placeholder">
   <div class="content">
     <div class="left-side">
       <svg
@@ -232,7 +419,7 @@
           <clipPath id="a"><path fill="#fff" d="M0 0h982v239H0z" /></clipPath>
         </defs>
       </svg>
-      <h1>Hello, {{ title() }}</h1>
+      <h1>Pyrogest</h1>
       <p>Congratulations! Your app is running. 🎉</p>
     </div>
     <div class="divider" role="separator" aria-label="Divider"></div>
@@ -341,4 +528,3 @@
 <!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
 
 
-<router-outlet />

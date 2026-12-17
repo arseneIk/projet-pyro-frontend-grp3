@@ -1,0 +1,21 @@
+<main class="login-layout">
+  <section class="login-form-area">
+    <a class="back-home" routerLink="/">← Retour à l’accueil</a>
+    <div class="login-card">
+      <p class="eyebrow">Pyrogest</p>
+      <h2>{{ registerMode() ? 'Créer un compte' : 'Se connecter' }}</h2>
+      <p class="login-subtitle">{{ registerMode() ? 'Le premier compte créé est administrateur.' : 'Accédez à votre espace de travail.' }}</p>
+
+      @if (success()) { <div class="form-success" role="status">{{ success() }}</div> }
+      @if (error()) { <div class="form-error" role="alert">{{ error() }}</div> }
+
+      <form class="login-form" (ngSubmit)="submit()">
+        <label>Adresse e-mail<input type="email" name="email" [(ngModel)]="email" autocomplete="email" required placeholder="vous@entreprise.fr"></label>
+        <label>Mot de passe<input type="password" name="password" [(ngModel)]="password" [attr.autocomplete]="registerMode() ? 'new-password' : 'current-password'" required minlength="12" placeholder="12 caractères minimum"></label>
+        @if (!registerMode()) { <label>Code d’authentification <span class="optional-label">facultatif</span><input type="text" name="totp" [(ngModel)]="totpCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Code à 6 chiffres si la 2FA est activée"></label> }
+        <button class="button button-primary login-submit" type="submit" [disabled]="loading()">{{ loading() ? 'Veuillez patienter…' : registerMode() ? 'Créer mon compte' : 'Se connecter' }}</button>
+      </form>
+      <p class="login-toggle">{{ registerMode() ? 'Déjà inscrit ?' : 'Pas encore de compte ?' }} <button type="button" (click)="toggleMode()">{{ registerMode() ? 'Se connecter' : 'Créer un compte' }}</button></p>
+    </div>
+  </section>
+</main>

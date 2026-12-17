@@ -1,24 +1,46 @@
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { App } from './app';
+import { provideRouter } from '@angular/router';
+import { API_BASE_URL, asRecords } from './api/pyro-api';
+import { App } from './shell';
 
-describe('App', () => {
+describe('Pyrogest application shell', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-    })
-      .compileComponents();
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        { provide: API_BASE_URL, useValue: 'http://localhost:5131/api' },
+      ],
+    }).compileComponents();
   });
 
-  it('should create the app', () => {
+  it('should create the application shell', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('should provide navigation to the Pyro-Fêtes modules', () => {
     const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
+    fixture.detectChanges();
+
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, projet-pyro-frontend-grp3');
+    expect(compiled.querySelector('.brand-name')?.textContent).toContain('pyrogest');
+    expect(compiled.querySelectorAll('.primary-nav .nav-link').length).toBe(5);
+    expect(compiled.textContent).toContain('Spectacles');
+    expect(compiled.textContent).toContain('Bibliothèque sonore');
+    expect(compiled.textContent).toContain('Camions & logistique');
+  });
+});
+
+describe('API collection responses', () => {
+  it('should normalize both direct arrays and paginated API envelopes', () => {
+    const records = [{ id: 7, name: 'Fête du lac' }];
+
+    expect(asRecords(records)).toEqual(records);
+    expect(asRecords({ items: records, totalCount: 1 })).toEqual(records);
+    expect(asRecords({ data: records })).toEqual(records);
+    expect(asRecords({ items: 'invalid' })).toEqual([]);
   });
 });

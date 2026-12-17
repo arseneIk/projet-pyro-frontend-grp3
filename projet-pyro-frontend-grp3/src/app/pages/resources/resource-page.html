@@ -1,0 +1,71 @@
+<main class="content-wrap">
+  <section class="welcome-row resource-welcome">
+    <div>
+      <p class="eyebrow">{{ config.eyebrow }} <span class="eyebrow-spark">✦</span> PYRO-FÊTES</p>
+      <h1>{{ config.title }}<span class="title-dot">.</span></h1>
+      <p class="page-description">{{ config.description }}</p>
+    </div>
+    @if (config.creatable) {
+      <button class="button button-primary" type="button" (click)="openCreate()"><span class="button-plus">+</span> Nouveau {{ config.noun }}</button>
+    }
+  </section>
+
+  <section class="surface resource-panel">
+    <div class="resource-toolbar">
+      <div class="resource-count"><span class="resource-count-mark">{{ config.icon }}</span><div><strong>{{ records().length }}</strong><span>{{ config.title.toLowerCase() }} dans votre espace</span></div></div>
+      <label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input type="search" [(ngModel)]="search" placeholder="Rechercher…" aria-label="Rechercher dans la liste"></label>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-placeholder"><span class="spinner"></span> Chargement des données…</div>
+    } @else if (error()) {
+      <div class="empty-state"><span class="empty-illustration error-illustration">!</span><strong>Les données n’ont pas pu être chargées</strong><span>{{ error() }}</span><button class="button button-secondary" (click)="loadRecords()">Réessayer</button></div>
+    } @else if (filteredRecords().length === 0) {
+      <div class="empty-state"><span class="empty-illustration">{{ config.icon }}</span><strong>{{ search() ? 'Aucun résultat' : 'Aucune donnée pour le moment' }}</strong><span>{{ search() ? 'Essayez avec un autre terme de recherche.' : 'Cette liste se remplira dès que des éléments seront disponibles dans l’API.' }}</span>
+        @if (config.creatable && !search()) { <button class="button button-primary" (click)="openCreate()">Créer le premier {{ config.noun }}</button> }
+      </div>
+    } @else {
+      <div class="resource-list">
+        @for (record of filteredRecords(); track recordId(record, $index)) {
+          <article class="resource-row">
+            <span class="resource-row-icon" [class]="'resource-row-icon resource-' + kind">{{ config.icon }}</span>
+            <div class="resource-row-main"><strong>{{ primary(record) }}</strong><span>{{ secondary(record) }}</span></div>
+            <div class="resource-row-detail"><small>{{ kind === 'shows' ? 'DATE' : kind === 'sounds' ? 'DURÉE · FORMAT' : kind === 'products' ? 'PRIX INDICATIF' : 'DIMENSIONS' }}</small><span>{{ detail(record) }}</span></div>
+            <span class="resource-status" [class.status-attention]="status(record).toLowerCase().includes('maintenance') || status(record).toLowerCase().includes('périmé')">{{ status(record) }}</span>
+            <span class="resource-row-id">#{{ recordId(record, $index) }}</span>
+          </article>
+        }
+      </div>
+      <div class="list-footer">{{ filteredRecords().length }} élément(s) affiché(s) <span>Données synchronisées avec l’API Pyro-Fêtes</span></div>
+    }
+  </section>
+
+  @if (toast()) { <div class="toast" role="status"><span>✓</span>{{ toast() }}</div> }
+
+  @if (modalOpen()) {
+    <div class="modal-backdrop" (click)="closeCreate()" (keydown.escape)="closeCreate()">
+      <section class="modal-card" role="dialog" aria-modal="true" [attr.aria-label]="'Nouveau ' + config.noun" (click)="$event.stopPropagation()">
+        <div class="modal-heading"><span class="modal-icon">{{ config.icon }}</span><div><p class="section-kicker">NOUVELLE ENTRÉE</p><h2>Créer un {{ config.noun }}</h2></div><button class="modal-close" type="button" aria-label="Fermer" (click)="closeCreate()">×</button></div>
+        <form (ngSubmit)="createRecord()" class="resource-form">
+          @if (kind === 'shows') {
+            <label>Nom du spectacle<input name="name" [(ngModel)]="name" required placeholder="Ex. Feu d’artifice du 14 juillet"></label>
+            <div class="form-two-columns"><label>Date<input name="date" type="date" [(ngModel)]="date" required></label><label>Durée (minutes)<input name="duration" type="number" min="1" [(ngModel)]="durationMinutes" required></label></div>
+            <label>Lieu<input name="location" [(ngModel)]="location" required placeholder="Ville ou site du spectacle"></label>
+            <div class="form-two-columns"><label>ID du statut<input name="statusId" type="number" min="1" [(ngModel)]="statusId" required placeholder="Ex. 1"></label><label>ID du client<input name="customerId" type="number" min="1" [(ngModel)]="customerId" required placeholder="Ex. 1"></label></div>
+            <p class="form-hint">Les statuts et clients doivent déjà exister dans la base de données.</p>
+          } @else if (kind === 'sounds') {
+            <label>Titre du son<input name="name" [(ngModel)]="name" required placeholder="Ex. Ouverture — crescendo"></label>
+            <label>Artiste<input name="artist" [(ngModel)]="artist" required placeholder="Nom de l’artiste ou du compositeur"></label>
+            <div class="form-two-columns"><label>Durée (millisecondes)<input name="durationMs" type="number" min="1" [(ngModel)]="durationMs" required placeholder="Ex. 180000"></label><label>Format<select name="format" [(ngModel)]="format"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="ogg">OGG</option><option value="flac">FLAC</option><option value="aac">AAC</option><option value="m4a">M4A</option></select></label></div>
+            <p class="form-hint">Vous pourrez ajouter le fichier audio depuis la fiche du son.</p>
+          } @else {
+            <label>Immatriculation<input name="plate" [(ngModel)]="plate" required placeholder="Ex. AB-123-CD"></label>
+            <div class="form-two-columns"><label>Capacité (kg)<input name="capacity" type="number" min="1" [(ngModel)]="capacityKg" required placeholder="Ex. 3500"></label><label>Taille<input name="size" [(ngModel)]="size" required placeholder="Ex. 12 m³"></label></div>
+          }
+          @if (saveError()) { <div class="form-error" role="alert">{{ saveError() }}</div> }
+          <div class="modal-actions"><button class="button button-secondary" type="button" (click)="closeCreate()">Annuler</button><button class="button button-primary" type="submit" [disabled]="saving()">{{ saving() ? 'Enregistrement…' : 'Créer ' + config.noun }}</button></div>
+        </form>
+      </section>
+    </div>
+  }
+</main>
